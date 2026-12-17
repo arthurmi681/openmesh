@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+target/
+*.glb
+*.stl
+*.mp4
+*.npz
+*.log
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenMesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+:root{--bg:#0b0b0c;--pn:#151516;--pn2:#1f1f21;--ln:#2a2a2d;--tx:#ececec;--mt:#8a8a90;--lime:#c9f562;--pink:#f6a7c8;--red:#ff7a7a}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+header{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex:none}
+.logo{font:700 26px 'Barlow Condensed',sans-serif;color:var(--lime);letter-spacing:.2px}
+.mt{color:var(--mt)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:64px 288px minmax(0,1fr) 372px;gap:8px;padding:0 8px 8px}
+.pn{background:var(--pn);border-radius:16px;min-height:0;overflow:hidden;position:relative}
+.rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
+.rail button{width:48px;padding:8px 0;background:none;border:0;border-radius:10px;color:var(--mt);cursor:pointer;font-size:11px;display:grid;justify-items:center;gap:3px}
+.rail .on{color:var(--lime);background:var(--pn2)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctl{display:flex;flex-direction:column}
+.ctl .body{flex:1;overflow:auto;padding:12px;display:grid;gap:14px;align-content:start}
+.ctl .foot{padding:12px;border-top:1px solid var(--ln)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+.tab{font-size:13px;background:none;border:0;border-radius:9px;padding:10px 4px;color:var(--mt);cursor:pointer;display:grid;justify-items:center;gap:2px}
+.tab.on{background:var(--pn2);color:var(--lime)}
+label,.lb{display:block;font-weight:500;margin-bottom:6px}
+.sm{font-size:12px;color:var(--mt);margin-top:5px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{flex:1;background:none;border:0;color:var(--mt);padding:7px 4px;border-radius:8px;cursor:pointer}
+.seg .on{background:var(--pn2);color:var(--lime)}
+textarea,input[type=number],input[type=search]{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 10px}
+textarea{height:150px;resize:none}
+.dz{border:1.5px dashed #3a3a3e;border-radius:12px;padding:26px 10px;text-align:center;color:var(--mt);cursor:pointer}
+.dz:hover,.dz.over{border-color:var(--lime);color:var(--tx)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.slot{aspect-ratio:1;border-radius:8px;background:var(--bg) center/cover;position:relative}
+.slot button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:#000b;cursor:pointer;line-height:1}
+.row{display:flex;justify-content:space-between;align-items:center}
+.sw{appearance:none;width:38px;height:22px;border-radius:11px;background:#3a3a3e;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--lime)}.sw:checked::after{transform:translateX(16px);background:#111}
+details summary{cursor:pointer;font-weight:500;color:var(--mt)}
+details[open] summary{margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{width:100%;border:0;border-radius:12px;padding:13px;font-weight:600;font-size:15px;color:#111;cursor:pointer;background:linear-gradient(90deg,var(--lime),var(--pink))}
+.go:hover{filter:brightness(1.07)}
+#erro{color:var(--red);font-size:13px;margin-bottom:8px}
+#vw{background:radial-gradient(circle at 50% 38%,#2b2d31,#101113 72%)}
+model-viewer{position:absolute;inset:0;width:100%;height:100%;--poster-color:transparent;background:transparent}
+.bar{position:absolute;z-index:2;display:flex;gap:6px;align-items:center}
+.top{top:12px;right:12px}.bot{left:12px;right:12px;bottom:12px;justify-content:space-between}
+.pill{background:#ffffff12;backdrop-filter:blur(6px);border:0;border-radius:9px;padding:7px 12px;cursor:pointer;color:var(--tx);text-decoration:none}
+.pill:hover{background:#ffffff22}
+.pill.lime{background:var(--lime);color:#111;font-weight:600}
+.dot{width:22px;height:22px;border-radius:6px;border:2px solid #ffffff30;cursor:pointer;padding:0}
+#stats{position:absolute;top:12px;left:12px;z-index:2;background:#ffffff0d;backdrop-filter:blur(6px);border-radius:10px;padding:10px 14px;min-width:190px}
+#stats div{display:flex;justify-content:space-between;gap:24px;padding:2px 0}
+#vazio,#prog{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;z-index:1;padding:24px;color:var(--mt)}
+#vazio b{color:var(--tx);font-size:18px;font-weight:500}
+#prog .tr{width:280px;height:6px;border-radius:3px;background:var(--pn2);overflow:hidden;margin:0 auto}
+#pbar{height:100%;background:linear-gradient(90deg,var(--lime),var(--pink));transition:width .6s}
+#prog.err{color:var(--red)}#prog.err .tr{display:none}
+.hist{display:flex;flex-direction:column;padding:12px;gap:10px}
+.chips{display:flex;gap:6px}
+.chips button{background:var(--pn2);border:0;border-radius:8px;padding:5px 12px;color:var(--mt);cursor:pointer}
+.chips .on{color:var(--lime)}
+#grade{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+.card{aspect-ratio:1;border-radius:12px;background:var(--pn2);border:2px solid transparent;overflow:hidden;position:relative;cursor:pointer;padding:0;display:grid;place-items:center;color:var(--mt);font-size:12px}
+.card.sel{border-color:var(--lime)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .st{position:absolute;left:5px;bottom:5px;background:#000c;border-radius:6px;padding:1px 7px;font-size:12px;color:var(--lime)}
+.card .st.e{color:var(--red)}
+.card .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:#000b;cursor:pointer;display:none;line-height:1}
+.card:hover .x,.card:focus-within .x{display:block}
+@media(max-width:1100px){
+ body{height:auto}main{display:flex;flex-direction:column}.rail{display:none}
+ #vw{height:70vh;flex:none}.hist{height:420px}.ctl .body{overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.vista{aspect-ratio:1;display:grid;place-content:center;padding:4px;margin:0;background:center/contain no-repeat}
+</style>
+</head>
+<body>
+<header><span class="logo">OpenMesh</span><span id="fila" class="mt"></span></header>
+<main>
+<nav class="pn rail">
+ <button class="on" aria-label="Model"><svg viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9M12 12 4 7.5"/></svg>Model</button>
+ <button id="irLista" aria-label="Biblioteca"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Library</button>
+</nav>
+
+<section class="pn ctl">
+ <div class="body">
+  <div class="tabs">
+   <button class="tab on" data-m="texto"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg>Text</button>
+   <button class="tab" data-m="imagem"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>Image</button>
+   <button class="tab" data-m="personagem"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg>Character</button>
+  </div>
+  <div id="boxT">
+   <label for="prompt">Describe the object</label>
+   <textarea id="prompt" maxlength="600" placeholder="Ex.: a weathered bronze dragon statue, detailed scales, sitting on a rock"></textarea>
+   <div class="row sm"><span>English prompts work best.</span><span id="n">0/600</span></div>
+  </div>
+  <div id="boxI" hidden>
+   <div class="row"><span class="lb">Photos</span><span class="sm" id="cnt">0/10</span></div>
+   <div class="dz" id="dz" tabindex="0" role="button">Click, drag or paste images<div class="sm">png, jpg, webp</div></div>
+   <input type="file" id="arq" accept="image/*" multiple hidden>
+   <div class="slots" id="slots"></div>
+   <div class="sm" id="dicaI">Multiple photos should show the same object from different angles.</div>
+  </div>
+  <div class="soT"><span class="lb">Malha</span>
+   <div class="seg" data-k="malha"><button class="on" data-v="0">Full</button><button data-v="0.5">Medium</button><button data-v="0.9">Light</button></div>
+   <div class="sm">Full keeps every generated polygon, uncut.</div></div>
+  <div class="soT"><span class="lb">Generation quality</span>
+   <div class="seg" data-k="passos"><button class="on" data-v="12">Fast</button><button data-v="25">Good</button><button data-v="40">Max</button></div></div>
+  <div class="soT"><span class="lb">Textura</span>
+   <div class="seg" data-k="textura"><button class="on" data-v="1024">Standard</button><button data-v="2048">High 2K</button></div></div>
+  <div id="boxP" hidden>
+<span class="lb">Qualidade da textura</span><div class="seg" data-k="qt" style="margin-bottom:12px"><button class="on" data-v="0">Standard</button><button data-v="1">Ultra fiel</button></div>
+<span class="lb">Character views</span><div class="g2"><label class="dz vista">Front *<input type="file" accept="image/*" data-vista="front" hidden></label><label class="dz vista">Esquerda<input type="file" accept="image/*" data-vista="left" hidden></label><label class="dz vista">Costas<input type="file" accept="image/*" data-vista="back" hidden></label><label class="dz vista">Direita<input type="file" accept="image/*" data-vista="right" hidden></label></div><button class="pill" id="limpaV" style="margin:8px 0 12px">Clear views</button>
+   <span class="lb">Mesh detail</span>
+   <div class="seg" data-k="detalhe"><button data-v="384">High</button><button class="on" data-v="512">Ultra</button><button data-v="640">Maximum</button></div>
+   <div class="sm">More detail produces more polygons and takes longer. Maximum may run out of GPU memory.</div>
+   <span class="lb" style="margin-top:12px">Steps</span>
+   <div class="seg" data-k="pp"><button data-v="30">Fast</button><button class="on" data-v="50">Standard</button><button data-v="80">Maximum</button></div>
+   <div class="row" hidden><label for="pint" style="margin:0">Paint texture</label><input type="checkbox" class="sw" id="pint" checked></div>
+   <div class="sm">Upload a sharp image of the whole character on a clean background. Only images are accepted here, not text.</div>
+  </div>
+  <div class="row"><label for="rep" style="margin:0">Close holes for printing</label><input type="checkbox" class="sw" id="rep" checked></div>
+  <details><summary>Advanced</summary>
+   <div class="g2">
+    <div><label for="mm">STL (mm)</label><input type="number" id="mm" value="100" min="5" max="1000"></div>
+    <div><label for="faces">Face limit</label><input type="number" id="faces" value="0" min="0" step="1000"></div>
+    <div><label for="seed">Seed</label><input type="number" id="seed" value="-1" min="-1"></div>
+   </div>
+   <div class="sm">Face limit and size only apply to the STL. 0 = no limit.</div>
+  </details>
+ </div>
+ <div class="foot"><div id="erro" hidden></div><button class="go" id="gerar">Generate model</button></div>
+</section>
+
+<section class="pn" id="vw">
+ <div id="vazio"><b>Your model appears here</b>Descreva um objeto ou envie fotos e clique em Generate model.</div>
+ <model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1.1" exposure="1.05" interaction-prompt="none" alt="3D model" hidden></model-viewer>
+ <div id="prog" hidden><div id="ptxt"></div><div class="tr"><div id="pbar"></div></div></div>
+ <div id="stats" hidden>
+  <div><span class="mt">Topology</span><span>Triangles</span></div>
+  <div><span class="mt">Faces</span><span id="sF"></span></div>
+  <div><span class="mt">Vertices</span><span id="sV"></span></div>
+  <div><span class="mt">Open edges</span><span id="sA"></span></div>
+  <div class="sm" id="sP" hidden>On screen: light version. The downloaded GLB and STL contain the full mesh.</div>
+ </div>
+ <div class="bar top" id="fundos">
+  <button class="dot" style="background:radial-gradient(#4a4d55,#16171a)" data-b="" aria-label="Dark background"></button>
+  <button class="dot" style="background:#e8e8ea" data-b="#e8e8ea" aria-label="Light background"></button>
+  <button class="dot" style="background:#000" data-b="#000" aria-label="Black background"></button>
+  <button class="dot" style="background:#6e6af0" data-b="#6e6af0" aria-label="Purple background"></button>
+ </div>
+ <div class="bar bot">
+  <div class="bar" id="acoes" hidden style="position:static"><button class="pill" id="reuse">Reuse prompt</button><button class="pill" id="redo">Apply settings</button><button class="pill" id="regen">Regenerate model</button><button class="pill lime" id="tex">Generate texture</button></div>
+  <span></span>
+  <div class="bar" id="baixar" hidden style="position:static"><a class="pill lime" id="dlg" download>Download GLB</a><a class="pill lime" id="dls" download>Download STL</a></div>
+ </div>
+</section>
+
+<section class="pn hist" id="hist">
+ <input type="search" id="busca" placeholder="Search my generations" aria-label="Buscar">
+ <div class="chips" id="chips"><button class="on" data-f="todos">All</button><button data-f="texto">Text</button><button data-f="imagem">Image</button><button data-f="personagem">Character</button></div>
+ <div id="grade"></div>
+ <div class="sm" id="total"></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S={malha:'0',passos:'12',textura:'1024',detalhe:'512',pp:'50'};
+const max=()=>modo==='personagem'?1:10;
+let modo='texto',files=[],tasks=[],sel=null,chave='',shown='',filtro='todos';
+const mv=$('#mv'),cur=()=>tasks.find(t=>t.id===sel);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>Number(n).toLocaleString('pt-BR');
+
+function aba(m){modo=m;$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#boxT').hidden=m!=='texto';$('#boxI').hidden=m!=='imagem';$('#boxP').hidden=m!=='personagem';$$('.soT').forEach(e=>e.hidden=m==='personagem');$('#dicaI').hidden=m==='personagem';if(m==='personagem'&&files.length>1)files.length=1;slots()}
+$$('.tab').forEach(b=>b.onclick=()=>aba(b.dataset.m));
+$$('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[s.dataset.k]=b.dataset.v;[...s.children].forEach(c=>c.classList.toggle('on',c===b))});
+$('#prompt').oninput=e=>$('#n').textContent=e.target.value.length+'/600';
+$('#irLista').onclick=()=>$('#busca').focus();
+
+function slots(){const g=$('#slots');g.innerHTML='';files.forEach((f,i)=>{const d=document.createElement('div');d.className='slot';d.style.backgroundImage=`url(${URL.createObjectURL(f)})`;const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove photo');x.onclick=()=>{files.splice(i,1);slots()};d.append(x);g.append(d)});$('#cnt').textContent=files.length+'/'+max()}
+function add(l){for(const f of l)if(f.type.startsWith('image/')&&files.length<max())files.push(f);slots()}
+const dz=$('#dz');dz.onclick=()=>$('#arq').click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#arq').click()};
+$('#arq').onchange=e=>{add(e.target.files);e.target.value=''};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');add(e.dataTransfer.files)};
+const V={},NV=['front','left','back','right'];
+function vista(n,f){if(f&&!f.type.startsWith('image/'))return;V[n]=f;$(`[data-vista=${n}]`).parentElement.style.backgroundImage=f?`url(${URL.createObjectURL(f)})`:''}
+const limpaVistas=()=>NV.forEach(n=>{vista(n);$(`[data-vista=${n}]`).value=''});
+$('#limpaV').onclick=limpaVistas;
+$$('[data-vista]').forEach(i=>{const n=i.dataset.vista,l=i.parentElement;i.onchange=()=>vista(n,i.files[0]);l.ondragover=e=>e.preventDefault();l.ondrop=e=>{e.preventDefault();vista(n,e.dataTransfer.files[0])}});
+document.onpaste=e=>{if(modo==='imagem')add([...e.clipboardData.files]);else if(modo==='personagem')for(const f of e.clipboardData.files){const n=NV.find(n=>!V[n]);if(n)vista(n,f)}};
+
+$$('#fundos .dot').forEach(b=>b.onclick=()=>{$('#vw').style.background=b.dataset.b||''});
+$$('#chips button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;$$('#chips button').forEach(c=>c.classList.toggle('on',c===b));chave='';grade()});
+$('#busca').oninput=()=>{chave='';grade()};
+
+const opts=()=>({passos:+(modo==='personagem'?S.pp:S.passos),detalhe:+S.detalhe,pintar:$('#pint').checked,ultra:S.qt==='1',simplify:+S.malha,textura:+S.textura,mm:+$('#mm').value||100,faces:+$('#faces').value||0,reparar:$('#rep').checked});
+function erro(m){const e=$('#erro');e.hidden=!m;e.textContent=m||''}
+
+$('#gerar').onclick=async()=>{
+ erro('');const o=opts(),fd=new FormData();
+ fd.append('modo',modo);fd.append('prompt',$('#prompt').value);fd.append('seed',$('#seed').value||-1);
+ for(const k in o)fd.append(k,o[k]);
+ if(modo==='imagem')files.forEach(f=>fd.append('fotos',f));
+ if(modo==='personagem'){const ns=NV.filter(n=>V[n]);ns.forEach(n=>fd.append('fotos',V[n]));fd.append('vistas',ns.join(','))}
+ const r=await fetch('/api/tasks',{method:'POST',body:fd});
+ if(!r.ok){erro((await r.json().catch(()=>({}))).detail||'Could not create the model.');return}
+ const t=await r.json();sel=t.id;files=[];slots();limpaVistas();await poll();
+};
+$('#reuse').onclick=()=>{const t=cur();if(!t)return;aba(t.modo);if(t.prompt){$('#prompt').value=t.prompt;$('#n').textContent=t.prompt.length+'/600'}$('#seed').value=t.seed};
+$('#redo').onclick=async()=>{
+ const t=cur();if(!t)return;erro('');const o=opts();
+ const r=await fetch(`/api/tasks/${t.id}/refazer`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+ if(!r.ok)erro((await r.json().catch(()=>({}))).detail||'Could not redo.');
+ await poll();
+};
+
+async function acao(rota,corpo){
+ const t=cur();if(!t)return;erro('');
+ const r=await fetch(`/api/tasks/${t.id}/${rota}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+ if(!r.ok)erro((await r.json().catch(()=>({}))).detail||'The operation failed.');
+ await poll();
+}
+$('#tex').onclick=()=>acao('textura',opts());
+$('#regen').onclick=()=>{if(confirm('Replace this model? The current texture will be discarded.'))acao('refazer',{...opts(),zero:true})};
+
+function card(t){
+ const st=t.status==='pronto'?'':t.status==='erro'?'<span class="st e">Error</span>':t.status==='fila'?'<span class="st">Queued</span>':`<span class="st">${t.prog||0}%</span>`;
+ const th=t.modo!=='texto'?`/files/${t.id}/ref_0.png`:`/files/${t.id}/thumb.png`;
+ return `<div class="card${t.id===sel?' sel':''}" data-id="${t.id}" tabindex="0" role="button" title="${esc(t.prompt)}"><img src="${th}" alt="" onerror="this.remove()">${esc((t.prompt||'foto').slice(0,18))}${st}<button class="x" aria-label="Apagar">×</button></div>`;
+}
+function grade(){
+ const q=$('#busca').value.toLowerCase();
+ const l=tasks.filter(t=>(filtro==='todos'||t.modo===filtro)&&(t.prompt||'').toLowerCase().includes(q));
+ const k=JSON.stringify([l.map(t=>[t.id,t.status,t.prog,t.v]),sel,filtro,q]);if(k===chave)return;chave=k;
+ $('#grade').innerHTML=l.map(card).join('');$('#total').textContent=l.length?`${l.length} modelo${l.length>1?'s':''}`:'No models yet.';
+}
+$('#grade').onclick=async e=>{
+ const c=e.target.closest('.card');if(!c)return;
+ if(e.target.closest('.x')){if(confirm('Delete this model?')){await fetch('/api/tasks/'+c.dataset.id,{method:'DELETE'});if(sel===c.dataset.id)sel=null;poll()}return}
+ sel=c.dataset.id;chave='';grade();mostrar();
+};
+$('#grade').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click()};
+
+function mostrar(){
+ const t=cur(),ok=t&&t.status==='pronto';
+ $('#vazio').hidden=!!t;$('#prog').hidden=!t||ok;$('#stats').hidden=!ok;$('#baixar').hidden=!ok;$('#acoes').hidden=!t;mv.hidden=!ok;
+ if(t&&!ok){
+  $('#pbar').style.width=(t.prog||0)+'%';$('#prog').classList.toggle('err',t.status==='erro');
+  $('#ptxt').textContent=t.status==='erro'?'Erro: '+(t.msg||'unknown failure'):t.status==='fila'?'Queued':(t.msg||'Generating')+' · '+(t.prog||0)+'%';
+ }
+ const q=`?v=${t?.v||0}`,url=ok?`/files/${t.id}/final/modelo.glb${q}`:'',vis=ok?(t.previa?`/files/${t.id}/previa.glb${q}`:url):'';
+ const ocup=t&&(t.status==='fila'||t.status==='gerando');
+ $('#tex').hidden=!(ok&&t.geo);$('#tex').textContent=t?.tex?'Regenerate texture':'Generate texture';$('#regen').disabled=$('#redo').disabled=!!ocup;
+ if(ok&&t.msg)erro(t.msg);
+ if(vis!==shown){shown=vis;vis?mv.setAttribute('src',vis):mv.removeAttribute('src')}
+ if(ok&&t.rel){$('#sF').textContent=num(t.rel.faces);$('#sV').textContent=num(t.rel.vertices??0);$('#sA').textContent=num(t.rel.arestas_abertas);$('#sP').hidden=!t.previa;$('#dlg').href=url;$('#dls').href=`/files/${t.id}/final/impressao.stl${q}`}
+}
+async function poll(){
+ try{tasks=await (await fetch('/api/tasks')).json()}catch{return}
+ if(!sel&&tasks.length)sel=tasks[0].id;
+ const n=tasks.filter(t=>t.status==='fila'||t.status==='gerando').length;
+ $('#fila').textContent=n?`${n} in progress`:'GPU idle';
+ grade();mostrar();
+}
+poll();setInterval(poll,2000);
+</script>
+</body>
+</html>
